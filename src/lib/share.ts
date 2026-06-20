@@ -1,6 +1,25 @@
 // Reusable "generate a share card PNG and one-tap share to IG Story / other apps".
 // Lifted from LoveType's result page. Works on iOS Safari / Android Chrome over HTTPS.
 
+/**
+ * Generate a QR code as a PNG data URL pointing at `url`.
+ * Returned inline (data URL) so html-to-image can capture it with no network.
+ * High error-correction so the code still scans after IG re-compresses the story.
+ */
+export async function makeQrDataUrl(url: string): Promise<string> {
+  try {
+    const QR = (await import("qrcode")).default;
+    return await QR.toDataURL(url, {
+      errorCorrectionLevel: "H",
+      margin: 1,
+      scale: 8,
+      color: { dark: "#1b1633ff", light: "#ffffffff" },
+    });
+  } catch {
+    return "";
+  }
+}
+
 /** Warm the browser cache so html-to-image can inline an image instantly. */
 export function preloadImage(src: string): Promise<void> {
   return new Promise((resolve) => {

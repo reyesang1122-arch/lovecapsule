@@ -24,6 +24,8 @@ interface ShareCardProps {
   stats?: { label: string; value: string }[];
   /** Footer call-to-action line above the URL pill */
   ctaText?: string;
+  /** Inline QR (data URL) that viewers can scan to open the site. */
+  qrDataUrl?: string;
 }
 
 /**
@@ -32,7 +34,7 @@ interface ShareCardProps {
  * Inline styles + absolute px keep the export pixel-accurate.
  */
 const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
-  { data, headerEn = "My Result", headerZh = "我的结果", stats = [], ctaText = "👉 一起来测测你的" },
+  { data, headerEn = "My Result", headerZh = "我的结果", stats = [], ctaText = "👉 一起来测测你的", qrDataUrl },
   ref
 ) {
   const t = data.theme;
@@ -98,12 +100,23 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
         )}
       </div>
 
-      {/* footer — link channel so viewers come to your site */}
-      <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-        <div style={{ fontSize: 34, fontWeight: 600, opacity: 0.95 }}>{ctaText}</div>
-        <div style={{ background: "rgba(255,255,255,0.92)", color: "#1b1633", fontSize: 36, fontWeight: 800, letterSpacing: 1, padding: "20px 44px", borderRadius: 999, display: "flex", alignItems: "center", gap: 14 }}>
-          <span>💞</span>
-          <span>{SITE.url.replace(/^https?:\/\//, "")}</span>
+      {/* footer — scannable QR + link so viewers can actually come to your site */}
+      <div style={{ position: "relative", zIndex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 28 }}>
+        {qrDataUrl && (
+          <div style={{ background: "#ffffff", borderRadius: 28, padding: 18, boxShadow: "0 16px 50px rgba(0,0,0,0.28)", flexShrink: 0 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={qrDataUrl} alt="QR" width={180} height={180} style={{ width: 180, height: 180, display: "block" }} />
+          </div>
+        )}
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
+          <div style={{ fontSize: 36, fontWeight: 700, opacity: 0.95, lineHeight: 1.3 }}>
+            {qrDataUrl ? "📷 扫码 / 点链接" : ctaText}
+          </div>
+          <div style={{ fontSize: 30, fontWeight: 600, opacity: 0.95 }}>{ctaText}</div>
+          <div style={{ background: "rgba(255,255,255,0.92)", color: "#1b1633", fontSize: 32, fontWeight: 800, letterSpacing: 1, padding: "16px 34px", borderRadius: 999, display: "flex", alignItems: "center", gap: 12 }}>
+            <span>💞</span>
+            <span>{SITE.url.replace(/^https?:\/\//, "")}</span>
+          </div>
         </div>
       </div>
     </div>
